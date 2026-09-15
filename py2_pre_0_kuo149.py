@@ -6,7 +6,7 @@ Description:
     Practicing writing UDFs in python
 
 Assignment Information:
-    Assignment:     e.g. 7.2.1 Py1 Team 1 (for Python 1 Team task 1)
+    Assignment:     py2 pre 0
     Team ID:        SC1-01
     Author:         Nathaniel Kuo, kuo149@purdue.edu
     Date:           09/14/2026
@@ -42,8 +42,8 @@ def calc_perform(a, b, c):
 def main():
     b = 135
     c = 3
-    a = float(input("Input a number for the variable a: "))
+    a = float(input("Input a number for variable a: "))
     result = calc_perform(a, b, c)
-    print(f"The result of the function was: {result:.2f}")
+    print(f"The result of the function was {result:.2f}")
 if __name__ == "__main__":
     main()
