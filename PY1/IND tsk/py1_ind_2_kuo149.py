@@ -6,7 +6,7 @@ Description:
     Calculating capacitance of a capacitor using a function.
 
 Assignment Information:
-    Assignment:     e.g. 7.2.1 Py1 Team 1 (for Python 1 Team task 1)
+    Assignment:     py1 ind 2
     Team ID:        SC1-01
     Author:         Nathaniel Kuo, kuo149@purdue.edu
     Date:           09/15/2026
@@ -41,11 +41,13 @@ def main():
 #header for the output
     print (f"{'Type':<10}{'First':<10}{'Second':<10}{'Total':<10}")
 #data output
-    print (f"{'Series':<10}{cap1:<10.1f}{cap2:<10.1f}{capacitance_total_series:<10.1f}")
-    print (f"{'Parallel':<10}{cap1:<10.1f}{cap2:<10.1f}{capacitance_total_parallel:<10.1f}")
+    print (f"{'Series':<10}{f'{cap1:<.1f}\u03bcF':<10}{f'{cap2:<.1f}\u03bcF':<10}{f'{capacitance_total_series:<.1f}\u03bcF':<10}")
+    print (f"{'Parallel':<10}{f'{cap1:<.1f}\u03bcF':<10}{f'{cap2:<.1f}\u03bcF':<10}{f'{capacitance_total_parallel:<.1f}\u03bcF':<10}")
+#calculate total capacitance of two capacitors in series 
 def calc_capacitance_series (cap1, cap2):
     capacitance_total_series = 1/(1/cap1 + 1/cap2)
     return capacitance_total_series
+#calculate the total capacitance of two capacitors in parallel
 def calc_capacitance_parallel (cap1, cap2):
     capacitance_total_parallel = cap1 + cap2
     return capacitance_total_parallel
