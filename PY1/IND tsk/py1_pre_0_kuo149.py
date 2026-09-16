@@ -37,13 +37,11 @@ def main():
     a = 107
     b = 7
     c = 12.3
-     =((c**2)-(math.sin(b)**2))
-    print(f"equation 1: {:.3f}")
-     =((math.factorial(b))*(math.cos(math.pi/c)-a))
-    print(f"equation 2: {:.3f}")
-     =((c**(math.pi*math.e)*math.asin(math.sqrt(3)/2))/(a**math.e*b))
-    print(f"equation 3: {:.3f}")
-
-
+    result =((c**2)-(math.sin(b)**2))
+    print(f"equation 1: {result:.3f}")
+    result =((math.factorial(b))*(math.cos(math.pi/c)-a))
+    print(f"equation 2: {result:.3f}")
+    result =((c**(math.pi*math.e)*math.asin(math.sqrt(3)/2))/(a**math.e*b))
+    print(f"equation 3: {result:.3f}")
 if __name__ == "__main__":
     main()
