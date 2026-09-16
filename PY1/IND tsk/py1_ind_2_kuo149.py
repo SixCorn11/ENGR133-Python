@@ -39,10 +39,10 @@ def main():
     capacitance_total_series = calc_capacitance_series(cap1, cap2)
     capacitance_total_parallel = calc_capacitance_parallel(cap1, cap2)
 #header for the output
-    print (f"{'Type':<10}{'First':<10}{'Second':<10}{'Total':<10}")
+    print (f"{'Type':<15}{'First':<11}{'Second':<12}{'Total'}")
 #data output
-    print (f"{'Series':<10}{f'{cap1:<.1f}\u03bcF':<10}{f'{cap2:<.1f}\u03bcF':<10}{f'{capacitance_total_series:<.1f}\u03bcF':<10}")
-    print (f"{'Parallel':<10}{f'{cap1:<.1f}\u03bcF':<10}{f'{cap2:<.1f}\u03bcF':<10}{f'{capacitance_total_parallel:<.1f}\u03bcF':<10}")
+    print(f"{'Series':<13}{f'{cap1:.1f} \u03bcF':<12}{f'{cap2:.1f} \u03bcF':<12}{f'{capacitance_total_series:.1f} \u03bcF'}")
+    print (f"{'Parallel':<13}{f'{cap1:.1f} \u03bcF':<12}{f'{cap2:.1f} \u03bcF':<12}{f'{capacitance_total_parallel:.1f} \u03bcF'}")
 #calculate total capacitance of two capacitors in series 
 def calc_capacitance_series (cap1, cap2):
     capacitance_total_series = 1/(1/cap1 + 1/cap2)
