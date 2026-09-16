@@ -35,15 +35,15 @@ import math as m
 
 def calc_perform(a, b, c):
     if a > 4:
-        result = (a**2 + m.cos(b) - m.log(c))/(b - a*c)
+         = (a**2 + m.cos(b) - m.log(c))/(b - a*c)
     else: 
-        result = (m.sqrt(a + b))/(m.factorial(c) + m.sin(b))
-    return result
+         = (m.sqrt(a + b))/(m.factorial(c) + m.sin(b))
+    return 
 def main():
     b = 135
     c = 3
     a = float(input("Input a number for variable a: "))
-    result = calc_perform(a, b, c)
-    print(f"The result of the function was {result:.2f}")
+     = calc_perform(a, b, c)
+    print(f"The  of the function was {:.2f}")
 if __name__ == "__main__":
     main()
