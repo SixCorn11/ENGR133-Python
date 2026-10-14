@@ -35,7 +35,7 @@ from PIL import Image
 import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path 
-
+#alksd;fjal;skdjflak;sdjflkasdjflkasdjflkasjdflkasdjflkasdjflkasdjflkasdjflkasdjflkasdujfoiaewuoiaweuoiaewuroiewuroiewuroiewquroiqewuroieqwuroipqwueroiqweuroieuroewiuroiqweuroiqweuropiweuroqipweurpqoweuroiwqe
 
 def load_image(path):
     img = Image.open(path)
@@ -70,13 +70,13 @@ def linearize_image(img_array):
 
 def calculate_luminance(lin_img):
     if lin_img.ndim !=3:
-        return float(np.mean(lin_img))
+        return np.mean(lin_img)
     else:
         R = lin_img[:, :, 0]
         G = lin_img[:, :, 1]
         B = lin_img[:, :, 2]
         luminance = 0.2126 * R + 0.7152 * G + 0.0722 * B
-        return float(np.mean(luminance))
+        return np.mean(luminance)
 
 def plot_pixel_intensity(lin_img):
     fig, axes = plt.subplots(1, 2)
@@ -115,6 +115,7 @@ def main():
             break
         if not image.isdigit() or int(image) < 1 or int(image) > len(files):
             print("Invalid choice, please try again.")
+            print()
             continue
         img_array = load_image(str(files[int(image) - 1]))
         linearized = linearize_image(img_array)
