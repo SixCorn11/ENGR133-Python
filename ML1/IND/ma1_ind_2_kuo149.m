@@ -36,8 +36,8 @@
 %% INITIALIZATION
 P = 500000;
 rate = 0.07;
-%years = input("Input the number of years for repayment. ");
-years = 30;
+years = input("Input the number of years for repayment. ");
+%years = 30;
 
 %% ____________________
 %% CALCULATIONS
