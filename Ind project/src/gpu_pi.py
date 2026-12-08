@@ -55,14 +55,14 @@ def main() -> None:
 
     # Test 1: Same N = 10,000,000 as cpu_pi.py, plus N = 100,000,000 to let the GPU be ultizled more. (greater bandwith and parallelism)
     for n in [10_000_000, 100_000_000]:
-        torch.cuda.synchronize()
-        t0 = time.perf_counter()
-        est = estimate_pi_gpu(n, seed=42)
-        torch.cuda.synchronize()
-        dt = time.perf_counter() - t0
+        torch.cuda.synchronize() #sync with gpu to make sure we are not measuring time for previous calls.
+        t0 = time.perf_counter() #start timer
+        est = estimate_pi_gpu(n, seed=42) #test
+        torch.cuda.synchronize() #sync to make sure task from gpu is complete 
+        dt = time.perf_counter() - t0 #stop timer
 
-        tol = 5.0 / math.sqrt(n)
-        assert abs(est - math.pi) < tol, f"GPU accuracy failed at N ={n}:{est}"
+        tol = 5.0 / math.sqrt(n) #error tolerance 
+        assert abs(est - math.pi) < tol, f"GPU accuracy failed at N ={n}:{est}" #force test to fail if error is greater than tolerance.
         print(f"gpu | N = {n:11,d} | pi={est:.6f} | time={dt:.4f}s | PASS")
 
     # Test 2: Reproducibility
