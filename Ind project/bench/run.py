@@ -3,6 +3,8 @@ import math
 import statistics
 import sys
 import time
+import re
+import socket
 from pathlib import Path
 
 # 1: universal path to the UDFs no matter the structure (idea by my friend so he could run it)
@@ -12,7 +14,7 @@ sys.path.insert(0, str(ROOT_DIR / "src"))
 import cpu_pi
 
 # 2: Run one (method, n_samples, workers) config multiple times and return a summary dict
-def benchmark_one(experiment: str, method: str, fn, n_samples: int, workers: int, trials: int = 3, base_seed: int = 42, is_gpu: bool = False,) -> dict:
+def benchmark(experiment: str, method: str, fn, n_samples: int, workers: int, trials: int = 3, base_seed: int = 42, is_gpu: bool = False,) -> dict:
     if is_gpu == True:
         import torch
     times = []
@@ -20,6 +22,8 @@ def benchmark_one(experiment: str, method: str, fn, n_samples: int, workers: int
     last_est = 0.0
 
     for t in range(trials):
+        dots = "." * ((t % 3) + 1) #i wanted a way to see if the process was still running instead of blindly waiting.
+        print(f"\r[{experiment:12s}] {method:10s} | N={n_samples:11,d} | w={workers} | running trial {t+1}/{trials}{dots:<3}", end="", flush=True,)
         seed = base_seed + t
 
         if is_gpu == True: #need to sync gpu so it doesnt start when there is load/no load on the gpu/start timer on idle gpu.
@@ -46,10 +50,20 @@ def benchmark_one(experiment: str, method: str, fn, n_samples: int, workers: int
     print(f"[{experiment:12s}] {method:10s} | N={n_samples:11,d} | w={workers} " f"| med={median_s:7.4f}s | err={row['median_abs_err']:.6f}")
     return row
 
+#tags my csv with device hardware id
+def get_machine_tag(has_gpu: bool) -> str:
+    if has_gpu:
+        import torch
+        raw = torch.cuda.get_device_name(0)
+    else:
+        raw = socket.gethostname()
+    # Turn "AMD Radeon RX 7900 GRE" -> "amd_radeon_rx_7900_gre"
+    return re.sub(r"[^a-zA-Z0-9]+", "_", raw).strip("_").lower()
+
 
 #4: Save list of result dicts to a CSV file
 def save_csv(rows: list[dict], out_path: Path) -> None:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True) #universal output path for the csv file, no matter the structure of the project. (idea by my friend so he could run it)
     fieldnames = list(rows[0].keys())
 
     with open(out_path, "w", newline="") as f: #create the csv file for the data.
@@ -57,9 +71,9 @@ def save_csv(rows: list[dict], out_path: Path) -> None:
         writer.writeheader()
         writer.writerows(rows)
 
-# 3: Run both experiments and save results
+#3: Run both experiments and save results
 def main():
-    import gpu_pi
+    import gpu_pi #import within the test so it doesnt call the cpu during a gpu test so it doesnt restart and create a new interpeter.
     import torch
     ans = input("Quick mode? (y/n): ").strip().lower()
     quick_mode = ans in ("y", "yes", "true", "t")
@@ -73,7 +87,7 @@ def main():
 
     trials = 2 if quick_mode else 5
     max_workers = 8
-    worker_list = [1, 2, 4, 8]
+    worker_list = range(1, 9)
     rows = []
 
     # --- Experiment A: Worker Scaling (hold N fixed, sweep workers) ---
@@ -81,31 +95,32 @@ def main():
     print(f"\n=== Experiment A: Worker Scaling (N={n_worker_sweep:,}, trials={trials}) ===")
 
     # 1-core baselines for speedup calculation
-    rows.append(benchmark_one("worker_sweep", "serial", cpu_pi.estimate_pi_serial, n_worker_sweep, 1, trials))
-    rows.append(benchmark_one("worker_sweep", "numpy", cpu_pi.estimate_pi_numpy, n_worker_sweep, 1, trials))
+    rows.append(benchmark("worker_sweep", "serial", cpu_pi.estimate_pi_serial, n_worker_sweep, 1, trials))
+    rows.append(benchmark("worker_sweep", "numpy", cpu_pi.estimate_pi_numpy, n_worker_sweep, 1, trials))
 
     for w in worker_list:
-        rows.append(benchmark_one("worker_sweep", "threads", cpu_pi.estimate_pi_threads, n_worker_sweep, w, trials))
-        rows.append(benchmark_one("worker_sweep", "procs", cpu_pi.estimate_pi_processes, n_worker_sweep, w, trials))
-        rows.append(benchmark_one("worker_sweep", "np_threads", cpu_pi.estimate_pi_numpy_threads, n_worker_sweep, w, trials))
+        rows.append(benchmark("worker_sweep", "threads", cpu_pi.estimate_pi_threads, n_worker_sweep, w, trials))
+        rows.append(benchmark("worker_sweep", "procs", cpu_pi.estimate_pi_processes, n_worker_sweep, w, trials))
+        rows.append(benchmark("worker_sweep", "np_threads", cpu_pi.estimate_pi_numpy_threads, n_worker_sweep, w, trials))
 
     # --- Experiment B: Sample Size Scaling (sweep N across orders of magnitude) ---
     print(f"\n=== Experiment B: Sample Size Scaling (trials={trials}) ===")
 
-    # Each method has a sensible max N so pure Python doesn't stall the benchmark
-    size_plan = [("serial", cpu_pi.estimate_pi_serial, 1, [100_000, 1_000_000, 10_000_000], False), ("procs", cpu_pi.estimate_pi_processes, max_workers, [100_000, 1_000_000, 10_000_000], False), ("numpy", cpu_pi.estimate_pi_numpy, 1, [100_000, 1_000_000, 10_000_000, 100_000_000], False),("np_threads", cpu_pi.estimate_pi_numpy_threads, max_workers, [100_000, 1_000_000, 10_000_000, 100_000_000], False),]
+    # Each method has a sensible max N so pure Python doesn't stall the benchmark. (numoy can handle much large N than pure python.)
+    size_plan = [("serial", cpu_pi.estimate_pi_serial, 1, [100_000, 1_000_000, 10_000_000], False), ("procs", cpu_pi.estimate_pi_processes, max_workers, [100_000, 1_000_000, 10_000_000], False), ("numpy", cpu_pi.estimate_pi_numpy, 1, [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000], False),("np_threads", cpu_pi.estimate_pi_numpy_threads, max_workers, [100_000, 1_000_000, 10_000_000, 100_000_000], False),]
     if has_gpu:
-        gpu_sizes = [1_000_000, 10_000_000, 100_000_000] if quick_mode else [1_000_000, 10_000_000, 100_000_000, 1_000_000_000]
-        size_plan.append(("gpu", gpu_pi.estimate_pi_gpu, 1, gpu_sizes, True))
+        gpu_sizes = [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000] if quick_mode else [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000]
+        size_plan.append(("gpu", gpu_pi.estimate_pi_gpu, 1, gpu_sizes, True)) #nested loop so i dont write call estimate 18 times in a  row.
 
-    for method, fn, w, n_list, is_gpu in size_plan:
+#looping benchmarks (i dont wanna write all the tests)
+    for method, fn, w, n_list, is_gpu in size_plan: #use turple because we have a set list of varibles to call.
         for n in n_list:
-            rows.append(benchmark_one("size_sweep", method, fn, n, w, trials, is_gpu=is_gpu))
+            rows.append(benchmark("size_sweep", method, fn, n, w, trials, is_gpu=is_gpu)) #is_gpu=gpu bypass calling seed again. -> true/false
 
-    out_path = ROOT_DIR / "bench" / "results.csv"
+    tag = get_machine_tag(has_gpu)
+    out_path = ROOT_DIR / "bench" / f"results_{tag}.csv"
     save_csv(rows, out_path)
     print(f"\nSaved {len(rows)} benchmark rows to: {out_path}")
-
 
 if __name__ == "__main__":
     main()

@@ -118,11 +118,7 @@ def main():
     n_big = 10_000_000
     w = 8
     print(f"\n--- Part B: N={n_big:,}, workers={w} ---")
-    for name, fn in [
-        ("serial", estimate_pi_serial),
-        ("threads", estimate_pi_threads),
-        ("procs", estimate_pi_processes),
-    ]:
+    for name, fn in [("serial", estimate_pi_serial), ("threads", estimate_pi_threads), ("procs", estimate_pi_processes),]:
         t0 = time.perf_counter()
         est = fn(n_big, workers=w, seed=42)
         dt = time.perf_counter() - t0
