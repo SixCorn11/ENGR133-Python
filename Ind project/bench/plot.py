@@ -1,8 +1,39 @@
+"""
+Course Number: ENGR 13300
+Semester: Fall 2026
+
+Description:
+    to plot my csv data
+Assignment Information:
+    Assignment:     ind project
+    Team ID:        SC1-01
+    Author:         Nathaniel Kuo, kuo149@purdue.edu
+    Date:           12/6/26
+
+Contributors:
+    `Name, login@purdue [repeat for each]`
+
+    My contributor(s) helped me:
+    [ ] understand the assignment expectations without
+        telling me how they will approach it.
+    [ ] understand different ways to think about a solution
+        without helping me plan my solution.
+    [ ] think through the meaning of a specific error or
+        bug present in my code without looking at my code.
+    Note that if you helped somebody else with their code, you
+    have to list that person as a contributor here as well.
+
+Academic Integrity Statement:
+    I have not used source code obtained from any unauthorized
+    source, either modified or unmodified; nor have I provided
+    another student access to my code.  The project I am
+    submitting is my own original work.
+"""
 import csv
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-ROOT_DIR = Path(__file__).resolve().parent.parent #universal pathway (friend)
+ROOT_DIR = Path(__file__).resolve().parent.parent #universal pathway 
 CSV_PATH = ROOT_DIR / "bench" / "results.csv"
 OUT_DIR = ROOT_DIR / "bench" / "plots"
 
@@ -25,7 +56,7 @@ def load_results(csv_path: Path) -> list[dict]:
         return rows
 
 
-# Chart 1: ALL methods — Samples (N) vs. Runtime  (log on both axis to account for large time gaps)
+# Chart 1: all methods — Samples (N) vs. Runtime  (log on both axis to account for large time gaps)
 def plot_all_vs_n(rows: list[dict], out_dir: Path) -> None:
     sweep = [r for r in rows if r["experiment"] == "size_sweep"] # filtered subset of CSV so each chart only looks at the experiment it belongs to
     fig, ax = plt.subplots(figsize=(8, 5)) #fig is the png, ax is the plot
@@ -74,7 +105,7 @@ def plot_single_vs_multi(rows: list[dict], out_dir: Path) -> None:
     ax.axhline(t_serial, linestyle="--", color="tab:blue", alpha=0.6, label="Serial Python (1-core baseline)")
     ax.axhline(t_numpy, linestyle="--", color="tab:green", alpha=0.6, label="NumPy (1-core baseline)")
 
-    series = [("threads",    "Pure Python Threads (multi-core)"), ("procs",      "Pure Python Processes (multi-core)"), ("np_threads", "NumPy Threads (multi-core)"),]
+    series = [("threads", "Pure Python Threads (multi-core)"), ("procs", "Pure Python Processes (multi-core)"), ("np_threads", "NumPy Threads (multi-core)"),]
 
     for method, label in series:
         pts = sorted([r for r in sweep if r["method"] == method], key=lambda r: r["workers"]) #compressed for loop, identaical to the one in chart 1
@@ -96,8 +127,7 @@ def plot_single_vs_multi(rows: list[dict], out_dir: Path) -> None:
 
 # Chart 3: GPU Only — Samples (N) vs. Runtime
 def plot_gpu_vs_n(rows: list[dict], out_dir: Path) -> None:
-    pts = sorted(
-        [r for r in rows if r["experiment"] == "size_sweep" and r["method"] == "gpu"], key=lambda r: r["n_samples"],)
+    pts = sorted([r for r in rows if r["experiment"] == "size_sweep" and r["method"] == "gpu"], key=lambda r: r["n_samples"],)
     if not pts:
         print("No GPU rows found in CSV")
         return
@@ -124,8 +154,8 @@ def plot_gpu_vs_n(rows: list[dict], out_dir: Path) -> None:
 
 
 def main() -> None:
-    bench_dir = ROOT_DIR / "bench"
-    csv_files = sorted(bench_dir.glob("results_*.csv"))
+    bench_dir = ROOT_DIR / "bench" #universal pathway
+    csv_files = sorted(bench_dir.glob("results_*.csv")) #lexicoded (dict order) pathlib return list for finding the csv
 
     if not csv_files:
         raise FileNotFoundError(f"No results_*.csv files found in {bench_dir}. Run bench/run.py first!")

@@ -1,3 +1,34 @@
+"""
+Course Number: ENGR 13300
+Semester: Fall 2026
+
+Description:
+    main testing file
+Assignment Information:
+    Assignment:     ind project
+    Team ID:        SC1-01
+    Author:         Nathaniel Kuo, kuo149@purdue.edu
+    Date:           12/6/26
+
+Contributors:
+    `Name, login@purdue [repeat for each]`
+
+    My contributor(s) helped me:
+    [ ] understand the assignment expectations without
+        telling me how they will approach it.
+    [ ] understand different ways to think about a solution
+        without helping me plan my solution.
+    [ ] think through the meaning of a specific error or
+        bug present in my code without looking at my code.
+    Note that if you helped somebody else with their code, you
+    have to list that person as a contributor here as well.
+
+Academic Integrity Statement:
+    I have not used source code obtained from any unauthorized
+    source, either modified or unmodified; nor have I provided
+    another student access to my code.  The project I am
+    submitting is my own original work.
+"""
 import csv
 import math
 import statistics
@@ -90,9 +121,12 @@ def main():
     worker_list = range(1, 9)
     rows = []
 
-    # --- Experiment A: Worker Scaling (hold N fixed, sweep workers) ---
-    n_worker_sweep = 2_000_000 if quick_mode else 10_000_000
-    print(f"\n=== Experiment A: Worker Scaling (N={n_worker_sweep:,}, trials={trials}) ===")
+    # --- A: Worker Scaling (hold N fixed, sweep workers) ---
+    if quick_mode:
+        n_worker_sweep = 2_000_000     
+    else:
+        n_worker_sweep = 10_000_000
+    print(f"\n---- A: Worker Scaling (N={n_worker_sweep:,}, trials={trials}) ----")
 
     # 1-core baselines for speedup calculation
     rows.append(benchmark("worker_sweep", "serial", cpu_pi.estimate_pi_serial, n_worker_sweep, 1, trials))
@@ -103,10 +137,10 @@ def main():
         rows.append(benchmark("worker_sweep", "procs", cpu_pi.estimate_pi_processes, n_worker_sweep, w, trials))
         rows.append(benchmark("worker_sweep", "np_threads", cpu_pi.estimate_pi_numpy_threads, n_worker_sweep, w, trials))
 
-    # --- Experiment B: Sample Size Scaling (sweep N across orders of magnitude) ---
-    print(f"\n=== Experiment B: Sample Size Scaling (trials={trials}) ===")
+    # --- B: Sample Size Scaling (sweep N across orders of magnitude) ---
+    print(f"\n---- B: Sample Size Scaling (trials={trials}) ----")
 
-    # Each method has a sensible max N so pure Python doesn't stall the benchmark. (numoy can handle much large N than pure python.)
+    # Each method has a max N so pure Python doesn't stall the benchmark. (numoy can handle much large N than pure python.)
     size_plan = [("serial", cpu_pi.estimate_pi_serial, 1, [100_000, 1_000_000, 10_000_000], False), ("procs", cpu_pi.estimate_pi_processes, max_workers, [100_000, 1_000_000, 10_000_000], False), ("numpy", cpu_pi.estimate_pi_numpy, 1, [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000], False),("np_threads", cpu_pi.estimate_pi_numpy_threads, max_workers, [100_000, 1_000_000, 10_000_000, 100_000_000], False),]
     if has_gpu:
         gpu_sizes = [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000] if quick_mode else [1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000, 1_000_000_000]
